@@ -4,6 +4,7 @@
 import pandas as pd
 from sqlalchemy import create_engine
 from tqdm.auto import tqdm
+import click
 
 dtype = {
     "VendorID": "Int64",
@@ -47,20 +48,18 @@ parse_dates = [
 
 # df.head(n=0).to_sql(name='yellow_taxi_data', con=engine, if_exists='replace')
 
-def run():
-    year = 2021
-    month = 1
 
-    pg_user = 'root'
-    pg_password = 'root'
-    pg_host = 'localhost'
-    pg_port = 5432
-    pg_db = 'ny_taxi'
-
-    chunk_size = 100000
-
-    target_table = 'yellow_taxi_data'
-
+@click.command()
+@click.option('--year', type=int, default=2021, help='Year for the taxi data')
+@click.option('--month', type=int, default=1, help='Month for the taxi data')
+@click.option('--pg-user', type=str, default='root', help='PostgreSQL user')
+@click.option('--pg-password', type=str, default='root', help='PostgreSQL password')
+@click.option('--pg-host', type=str, default='localhost', help='PostgreSQL host')
+@click.option('--pg-port', type=int, default=5432, help='PostgreSQL port')
+@click.option('--pg-db', type=str, default='ny_taxi', help='PostgreSQL database name')
+@click.option('--chunk-size', type=int, default=100000, help='Chunk size for reading CSV')
+@click.option('--target-table', type=str, default='yellow_taxi_data', help='Target table name')
+def run(year, month, pg_user, pg_password, pg_host, pg_port, pg_db, chunk_size, target_table):
     prefix = 'https://github.com/DataTalksClub/nyc-tlc-data/releases/download/yellow'
     url = f'{prefix}/yellow_tripdata_{year}-{month:02d}.csv.gz'
 
